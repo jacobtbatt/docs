@@ -154,5 +154,15 @@
       "measurementId": "G-J1MSJZ54JW"
     }
   },
-  "description": "Provide helpful documentation around Thnks integrations."
+  "description": "Provide helpful documentation around Thnks integrations.",
+  "redirects": [
+    {
+      "source": "/thnks_integrations/get-started/request",
+      "destination": "/get-started/request"
+    },
+    {
+      "source": "/api-reference/get-started/request",
+      "destination": "/get-started/request"
+    }
+  ]
 }
