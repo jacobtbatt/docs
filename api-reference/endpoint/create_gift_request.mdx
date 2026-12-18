@@ -3,7 +3,7 @@ title: "Send a Thnks via Webhook"
 api: "POST https://api.thnks.com/api/v1/gift_requests"
 ---
 
-<ParamField header="Content-Type" type="string" default="application/json" initialValue="application/json">
+<ParamField header="Content-Type" default="application/json" type="string" initialValue="application/json">
   This should always be `application/json`
 </ParamField>
 
@@ -33,10 +33,6 @@ api: "POST https://api.thnks.com/api/v1/gift_requests"
       `"Hello,
                                     Thank You"`
       for a multiline Thnks
-    </ParamField>
-
-    <ParamField body="gift_redeem_type" type="string" required="true">
-      Always set to "email".
     </ParamField>
   </Expandable>
 </ParamField>
