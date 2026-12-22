@@ -1,43 +1,66 @@
 ---
 title: "Create a Thnks Redemption URL via Webhook"
-api: "POST /webhooks/gift_requests"
+api: "POST https://api.thnks.com/api/v1/webhooks/gift_requests"
 ---
 
-Use this Thnks webhook to automatically generate a unique Thnks Redemption URL for embedding in non-Thnks managed campaigns.
+Generate a unique Thnks Redemption URL for each recipient, to share in your own campaigns, emails, texts, or app.
+
+Thnks doesn't deliver the URL or send reminders. Your system needs to get it to the recipient.
 
 <Tip>
-  Redemption links function exactly like a sent Thnks. For example, their 30 day expiry comes 30 days after creation.
+  Redemption URLs behave like a sent Thnks. For example, their 30-day expiry comes 30 days after creation.
 </Tip>
 
-<ParamField header="Content-Type" default="application/json" type="string">
+## Headers
+
+<ParamField header="Authorization" type="string" required="true">
+  Your Thnks API key.
+
+  <Tip>
+    Don't yet have your API key? See [Requesting an API Key](/get-started/request).
+  </Tip>
+</ParamField>
+
+<ParamField header="Content-Type" default="application/json" type="string" required="true" initialValue="application/json">
   This should always be `application/json`
 </ParamField>
 
+<ParamField header="Idempotency-key" type="string">
+  Optional. Any string that is unique to one intended request. If you reuse a key within 3 hours, no new URL is created and the response returns the first one. See [Duplicate protection](#duplicate-protection).
+</ParamField>
+
+## Body
+
 <ParamField body="gift_id" type="integer" required="true">
-  Variable containing Thnks id of the item(s) the Customer wants to send
+  Thnks ID of the Thnks the URL is for. See [Finding the Thnks ID](#finding-the-thnks-id).
+</ParamField>
+
+<ParamField body="sender_email" type="string">
+  Email address of the team member the Thnks comes from. Required with a team API key. Leave it out with an API key tied to a single sender, or the request fails.
 </ParamField>
 
 <ParamField body="utm_campaign_id" type="string">
-  Optional campaign identifier for tracking attribution in non-Thnks managed campaigns
+  Campaign identifier for tracking attribution
 </ParamField>
 
-<ParamField body="recipients" type="array">
-  <Expandable title="properties">
+<ParamField body="recipients" type="array" required="true">
+  One entry per recipient. Each recipient gets their own URL.
+
+  <Expandable title="properties" defaultOpen>
     <ParamField body="email" type="string" required="true">
-      Variable containing email address of the recipient
+      Email address of the recipient
     </ParamField>
 
     <ParamField body="first_name" type="string">
-      Variable containing first name of the recipient (optional)
+      First name of the recipient
     </ParamField>
 
     <ParamField body="last_name" type="string">
-      Variable containing last name of the recipient (optional)
+      Last name of the recipient
     </ParamField>
 
     <ParamField body="message" type="string" required="true">
-      Variable containing the Thnks message. Use `"Hello,\nThank you"` instead of `"Hello,
-                              Thank You"` for a multiline Thnks
+      The Thnks message. Use `\n` for line breaks, as in `"Hello,\nThank you"`. A literal line break inside the quotes is not valid JSON.
     </ParamField>
   </Expandable>
 </ParamField>
@@ -46,20 +69,28 @@ Use this Thnks webhook to automatically generate a unique Thnks Redemption URL f
 
 On success, the API returns a `200` response with the following JSON body.
 
+<ResponseField name="status" type="integer">
+  HTTP status code
+</ResponseField>
+
+<ResponseField name="success" type="boolean">
+  `true` when the request succeeded
+</ResponseField>
+
 <ResponseField name="message" type="string">
-  Success message. Returns `"GiftRequest created successfully."` when the gift request is created.
+  `"GiftRequest created successfully."` on success. On failure, the reason. See [Common errors](#common-errors).
 </ResponseField>
 
 <ResponseField name="data" type="object">
   <Expandable title="properties">
     <ResponseField name="id" type="integer">
-      The unique ID of the created gift request
+      Unique ID of the created gift request
     </ResponseField>
 
     <ResponseField name="recipients" type="array">
       <Expandable title="properties">
         <ResponseField name="recipient_transaction_id" type="integer">
-          The unique ID of the recipient transaction
+          Unique ID of the recipient transaction
         </ResponseField>
 
         <ResponseField name="email" type="string">
@@ -71,28 +102,89 @@ On success, the API returns a `200` response with the following JSON body.
         </ResponseField>
 
         <ResponseField name="gift_redemption_url" type="string">
-          Unique Thnks Redemption URL for the recipient to accept the Thnks
+          Unique Thnks Redemption URL for the recipient to accept the Thnks. This is the link to share.
         </ResponseField>
 
         <ResponseField name="gift_donation_url" type="string">
-          URL for the recipient to donate the gift value to charity instead of redeeming it
+          URL for the recipient to donate the value to charity instead of redeeming the Thnks
         </ResponseField>
       </Expandable>
     </ResponseField>
   </Expandable>
 </ResponseField>
 
+## Finding the Thnks ID
+
+1. Open the Thnks in [app.thnks.com](https://app.thnks.com).
+2. Select the item (and price if applicable) you want to send.
+3. Copy the Thnks ID shown under the name of that Thnks.
+
+## Duplicate protection
+
+If the same sender makes an identical request within 3 hours, no second URL is created. The response returns the first one. This happens even without an `Idempotency-key`.
+
+To intentionally create another URL for the same Thnks, message, and person within 3 hours, use a different, unique `Idempotency-key` for each request.
+
+## Protect your trigger
+
+If a public form triggers the request, anyone who submits the form gets a Redemption URL. Limit who can trigger it and how often.
+
+## Common errors
+
+| Message | Usual cause |
+| --- | --- |
+| "You're not logged in, please navigate to the log in page and enter your details." | The API key is missing or wrong, `sender_email` is missing or isn't on the team API key's team, or `sender_email` was sent with a single-sender API key |
+| "The Thnks you have requested is unavailable." | `gift_id` is wrong, missing, or misspelled (for example, `gift-id`) |
+| "Thnks is not active" | The Thnks is no longer available |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.thnks.com/api/v1/webhooks/gift_requests \
+  -H "Authorization: <api_key>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "gift_id": 5659,
+    "recipients": [
+      {
+        "email": "pat@example.com",
+        "first_name": "Pat",
+        "last_name": "Lee",
+        "message": "Hi Pat,\nThanks for the feedback!"
+      }
+    ]
+  }'
+```
+
+```json Body
+{
+  "gift_id": 5659,
+  "recipients": [
+    {
+      "email": "pat@example.com",
+      "first_name": "Pat",
+      "last_name": "Lee",
+      "message": "Hi Pat,\nThanks for the feedback!"
+    }
+  ]
+}
+```
+
+</RequestExample>
+
 <ResponseExample>
 
 ```json Response
 {
+  "status": 200,
+  "success": true,
   "message": "GiftRequest created successfully.",
   "data": {
     "id": 123,
     "recipients": [
       {
         "recipient_transaction_id": 456,
-        "email": "some@test.com",
+        "email": "pat@example.com",
         "phone_number": "",
         "gift_redemption_url": "https://...",
         "gift_donation_url": "https://..."
