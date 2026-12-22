@@ -1,77 +1,37 @@
 ---
-title: 'Overview'
-description: 'Automating the Sending of Thnks via a POST Request'
+title: "Overview"
+description: "Choose how to connect Thnks to the tools you already use."
 ---
 
-Thnks enables customers to automate the sending of gestures of gratitude through a simple POST request to its webhook endpoint. This functionality allows seamless integration with marketing campaigns, survey completions, or other automated workflows, providing a straightforward way to enhance customer and partner relationships with genuine acts of appreciation.
+Connect Thnks to your CRM, marketing platform, or automation tool, so a Thnks goes out when something happens there, such as a completed meeting or survey.
 
-## What is a Webhook?
+## Prebuilt integrations
 
-A webhook is a mechanism that allows one application to send real-time data to another. This is achieved via an HTTP POST request containing a JSON payload sent to a specified URL. In the case of Thnks, the webhook is used to trigger the sending of a Thnks, making the process efficient and automated.
+If you use Salesforce or HubSpot, start here. You install these instead of building them.
 
-## Setting Up the Thnks Webhook
+| Integration | What it does |
+| --- | --- |
+| [Salesforce AppExchange app](/appexchange/overview) | Sends Thnks from Salesforce and records your company's Thnks activity there |
+| [HubSpot Integration](/hubspot/overview) | Tracks your Thnks activity in HubSpot. In preview, by request |
 
-### Webhook Details
+## Build your own automation
 
-* **Endpoint URL**: [`https://api.thnks.com/api/v1/gift_requests`](https://api.thnks.com/api/v1/gift_requests)
+These guides show how to send a Thnks automatically from each platform using the Thnks API.
 
-* **HTTP Method**: `POST`
+| Platform | How it sends |
+| --- | --- |
+| [HubSpot](/thnks_integrations/hubspot) | Custom code action in a workflow |
+| [Make](/thnks_integrations/make) | HTTP module in a scenario |
+| [Marketo](/thnks_integrations/marketo) | Webhook in a Smart Campaign |
+| [Microsoft Power Automate](/thnks_integrations/msft_power_automate) | HTTP action in a flow |
+| [n8n](/thnks_integrations/n8n) | HTTP Request node in a workflow |
+| [Salesforce](/thnks_integrations/salesforce) | Apex callout |
+| [Workato](/thnks_integrations/workato) | HTTP action in a recipe |
 
-* **Headers**:
+<Tip>
+  You'll need an API key for any of these. See [Requesting an API Key](/get-started/request).
+</Tip>
 
-  * `Content-Type`: `application/json`
+## Using a different tool?
 
-  * `Authorization`: `<Your API Key>`
-
-* **Data Format (JSON)**:
-
-```json
-  {
-    "gift_id": <GIFT_ID>,
-    "recipients": [
-      {
-        "email": "<RECIPIENT_EMAIL>",
-        "first_name": "<RECIPIENT_FIRST_NAME>",
-        "last_name": "<RECIPIENT_LAST_NAME>",
-        "message": "<MESSAGE>",
-        "gift_redeem_type": "email"
-      }
-    ]
-  }
-```
-
-### Required Fields
-
-The following fields are required in the JSON payload for the webhook:
-
-| **Field**                 | **Description**                                                            |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `gift_id`                 | The identifier for the Thnks item the customer wants to send.              |
-| `recipients`              | An array containing recipient details. Each recipient object must include: |
-| - `email`                 | The email address of the recipient.                                        |
-| - `first_name` (optional) | The first name of the recipient.                                           |
-| - `last_name` (optional)  | The last name of the recipient.                                            |
-| - `message`               | A personalized message to accompany the Thnks.                             |
-| - `gift_redeem_type`      | Specifies the delivery method, always set to `"email"`.                    |
-
-**Note**: Avoid using `<` and `>` characters around variables. Simply enclose values in double quotes, except for `gift_id`.
-
-***
-
-### Finding `gift_id`
-
-To find the `gift_id` for a specific Thnks item:
-
-1. Log into the [Thnks application](https://app.thnks.com).
-
-2. Locate the Thnks item you want to send.
-
-3. Navigate to the Thnks Details page. The URL will include the `gift_id`.
-   Example: [https://app.thnks.com/#/send-thnks/thnks/5659](https://app.thnks.com/#/send-thnks/thnks/5659)
-   Here, `5659` is the `gift_id`.
-
-***
-
-### Getting the Authorization Token
-
-An API key is required to authenticate webhook requests. This token is tied to the sender’s account. Follow the instructions found in the [Get Started - Request an API Key](get-started/request) section.
+Any tool that can make an HTTP `POST` request can use the Thnks API. See the [API Reference](/api-reference/introduction) to send a Thnks, create a Redemption URL, or get status updates.
