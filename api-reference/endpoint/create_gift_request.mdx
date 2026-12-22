@@ -3,36 +3,179 @@ title: "Send a Thnks via Webhook"
 api: "POST https://api.thnks.com/api/v1/gift_requests"
 ---
 
-<ParamField header="Content-Type" default="application/json" type="string" initialValue="application/json">
+Send a Thnks by email to one or more recipients. Thnks delivers the email for you.
+
+## Headers
+
+<ParamField header="Authorization" type="string" required="true">
+  Your Thnks API key. See [Requesting an API Key](/get-started/request).
+</ParamField>
+
+<ParamField header="Content-Type" default="application/json" type="string" required="true" initialValue="application/json">
   This should always be `application/json`
 </ParamField>
 
-<ParamField body="gift_id" type="integer" required="true">
-  Variable containing Thnks ID of the Thnks to be sent
+<ParamField header="Idempotency-key" type="string">
+  Optional. Any string that is unique to one intended send. If you reuse a key within 3 hours, no new Thnks is sent and the response returns the first one. See [Duplicate protection](#duplicate-protection).
 </ParamField>
 
-<ParamField body="recipients" type="array">
-  <Expandable title="properties">
+## Body
+
+<ParamField body="gift_id" type="integer" required="true">
+  Thnks ID of the Thnks to be sent. See [Finding the Thnks ID](#finding-the-thnks-id).
+</ParamField>
+
+<ParamField body="sender_email" type="string">
+  Email address of the team member the Thnks comes from. Required with a team API key. Leave it out with an API key tied to a single sender, or the request fails.
+</ParamField>
+
+<ParamField body="reply_to_email" type="string">
+  Email address that receives recipient replies
+</ParamField>
+
+<ParamField body="utm_campaign_id" type="string">
+  Campaign identifier for tracking attribution
+</ParamField>
+
+<ParamField body="recipient_choice" default="false" type="boolean">
+  Set to `true` when sending a recipient's choice Thnks Local
+</ParamField>
+
+<ParamField body="recipients" type="array" required="true">
+  One entry per recipient
+
+  <Expandable title="properties" defaultOpen>
     <ParamField body="email" type="string" required="true">
-      Variable containing email address of the recipient
+      Email address of the recipient
     </ParamField>
 
     <ParamField body="first_name" type="string">
-      Variable containing first name of the recipient (optional)
+      First name of the recipient
     </ParamField>
 
     <ParamField body="last_name" type="string">
-      Variable containing last name of the recipient (optional)
+      Last name of the recipient
     </ParamField>
 
     <ParamField body="message" type="string" required="true">
-      Variable containing the Thnks message.
-
-      Use
-      `"Hello,\nThank you"` instead of
-      `"Hello,
-                                    Thank You"`
-      for a multiline Thnks
+      The Thnks message. Use `\n` for line breaks, as in `"Hello,\nThank you"`. A literal line break inside the quotes is not valid JSON.
     </ParamField>
   </Expandable>
 </ParamField>
+
+## Response
+
+On success, the API returns a `200` response. These are the fields most integrations need. The full response contains more.
+
+<ResponseField name="status" type="integer">
+  HTTP status code
+</ResponseField>
+
+<ResponseField name="success" type="boolean">
+  `true` when the request succeeded
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  `"GiftRequest created successfully."` on success. On failure, the reason. See [Common errors](#common-errors).
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  <Expandable title="properties">
+    <ResponseField name="id" type="integer">
+      Unique ID of the created gift request
+    </ResponseField>
+
+    <ResponseField name="recipients" type="array">
+      <Expandable title="properties">
+        <ResponseField name="recipient_transaction_id" type="integer">
+          Unique ID of the send to this recipient. Matches `recipient_transaction_id` in [Status Webhooks](/status-webhooks).
+        </ResponseField>
+
+        <ResponseField name="email" type="string">
+          Email address of the recipient
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Finding the Thnks ID
+
+1. Open the Thnks in [app.thnks.com](https://app.thnks.com).
+2. Select the item (and price if applicable) you want to send.
+3. Copy the Thnks ID shown under the name of that Thnks.
+
+## Duplicate protection
+
+If the same sender makes an identical request within 3 hours, no second Thnks is sent. The response returns the details of the first one. This happens even without an `Idempotency-key`.
+
+To intentionally send the same Thnks and message to the same person again within 3 hours, use a different, unique `Idempotency-key` for each request.
+
+## Protect your trigger
+
+If a public form triggers the request, anyone who submits the form gets a Thnks. Limit who can trigger it and how often, for example with unique single-use links.
+
+## Common errors
+
+| Message | Usual cause |
+| --- | --- |
+| "You're not logged in, please navigate to the log in page and enter your details." | The API key is missing or wrong, `sender_email` is missing or isn't on the team API key's team, or `sender_email` was sent with a single-sender API key |
+| "The resource you're looking for could not be found." | `gift_id` is wrong, missing, or misspelled (for example, `gift-id`) |
+| "Thnks is not active" | The Thnks is no longer available |
+| "Your Thnks cannot be sent at this time. Please try again later or contact us for assistance at [support@thnks.com](mailto:support@thnks.com)." | A recipient `phone_number` was included. Send `email` only |
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.thnks.com/api/v1/gift_requests \
+  -H "Authorization: <api_key>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "gift_id": 5659,
+    "recipients": [
+      {
+        "email": "pat@example.com",
+        "first_name": "Pat",
+        "last_name": "Lee",
+        "message": "Hi Pat,\nThanks for your time today."
+      }
+    ]
+  }'
+```
+
+```json Body
+{
+  "gift_id": 5659,
+  "recipients": [
+    {
+      "email": "pat@example.com",
+      "first_name": "Pat",
+      "last_name": "Lee",
+      "message": "Hi Pat,\nThanks for your time today."
+    }
+  ]
+}
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Response
+{
+  "status": 200,
+  "success": true,
+  "message": "GiftRequest created successfully.",
+  "data": {
+    "id": 123,
+    "recipients": [
+      {
+        "recipient_transaction_id": 456,
+        "email": "pat@example.com"
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>
