@@ -5,20 +5,21 @@ description: 'Thnks API Documentation'
 
 ## Welcome
 
-Welcome to the new Thnks API Documentation.  As a Thnks Admin, you have access to many different automation features that are now being made public!
+Use the Thnks API to send Thnks, create Redemption URLs, and get status updates from your own systems.
 
-## Headers
+| Page | What it does |
+| --- | --- |
+| [Send a Thnks](/api-reference/endpoint/create_gift_request) | Sends a Thnks by email. Thnks delivers the email for you. |
+| [Create a Thnks Redemption URL](/api-reference/endpoint/create_redemption_url) | Creates a unique URL for each recipient, for you to share. |
+| [Status Webhooks](/status-webhooks) | Notifies your system when a Thnks changes status. |
 
-All API endpoints are authenticated using an Authorization API token. This token is tied to the sender’s account. Follow the instructions found in the [Get Started - Request an API Key](https://docs.thnks.com/get-started/request) section.
+## API keys
 
-While "Authorization" and "Content-Type" are both **required** headers, you can **optionally** pass an idempotency key in the header block. This will prevent repeat sends (or Creation of a new Redemption URL) under the same key for 3 hours.
+Every API request needs a Thnks API key. To get one, see [Requesting an API Key](/get-started/request).
 
-```json
-"headers": [
-  {
-    "Authorization": "<api_key>",
-    "Content-Type": "application/json",
-    "Idempotency-key": "<optional header field>"
-  }
-]
-```
+There are two types of key:
+
+| Key | Who the Thnks comes from | `sender_email` |
+| --- | --- | --- |
+| Single-sender | The person the key is tied to | Leave it out, or the request fails |
+| Team | Any sender on the team | Required. It sets which sender the Thnks comes from |
